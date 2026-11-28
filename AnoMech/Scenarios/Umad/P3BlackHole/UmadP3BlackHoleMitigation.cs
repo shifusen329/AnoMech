@@ -32,6 +32,8 @@ internal static class UmadP3BlackHoleMitigation
         new(ThunderIII, "Thunder III", 566000f, null, TankBuster: true, ActionIds: [UmadConstants.ActionId.ThunderIII_Resolve]),
         new(KnockDown, "Knock Down", 190000f, null, ActionIds: [UmadConstants.ActionId.KnockDown]),
         new(StompAMole, "Stomp-a-Mole", 205000f, null, ActionIds: [UmadConstants.ActionId.StompAMole]),
+        UmadMitigation.AutoAttack(UmadMitigation.Chaos, UmadConstants.ActionId.AutoAttack1),
+        UmadMitigation.AutoAttack(UmadMitigation.Exdeath, UmadConstants.ActionId.AutoAttack2),
     ];
 
     private const float Quake1 = 13.40f;
@@ -41,7 +43,10 @@ internal static class UmadP3BlackHoleMitigation
     private const float Quake3 = 64.39f;
     private const float Quake4 = 69.49f;
     private const float Quake5 = 74.59f;
+    private const float Thunder1 = 42.63f;
+    private const float Thunder2 = 45.63f;
     private const float Thunder3 = 83.94f;
+    private const float Thunder4 = 86.94f;
     private const float Quake6 = 98.68f;
     private const float Quake7 = 103.78f;
     private const float Quake8 = 108.88f;
@@ -51,18 +56,19 @@ internal static class UmadP3BlackHoleMitigation
 
     private const uint PartyMit = MitPlanEntry.PartyMit;
 
-    public static MitPlanData Plan() => new(UmadMitigation.Profile, Hits,
+    public static MitPlanData Plan(ThunderIIIAssignment set1, ThunderIIIAssignment set2) => new(UmadMitigation.Profile, Hits,
         [
             new(Quake1, [Earthquake]), new(Quake2, [Earthquake]), new(Shocking, [ShockingImpact]),
-            new(42.63f, [ThunderIII]), new(45.63f, [ThunderIII]), new(Shockwave1, [Shockwave]),
+            new(Thunder1, [ThunderIII]), new(Thunder2, [ThunderIII]), new(Shockwave1, [Shockwave]),
             new(Quake3, [Earthquake]), new(Quake4, [Earthquake]), new(Quake5, [Earthquake]),
-            new(Thunder3, [ThunderIII]), new(86.94f, [ThunderIII]),
+            new(Thunder3, [ThunderIII]), new(Thunder4, [ThunderIII]),
             new(Quake6, [Earthquake]), new(Quake7, [Earthquake]), new(Quake8, [Earthquake]),
             new(Shockwave2, [Shockwave]), new(132.16f, [Earthquake]), new(139.23f, [Earthquake]),
             new(KnockDown1, [KnockDown]), new(152.21f, [StompAMole]), new(153.50f, [StompAMole]), new(154.79f, [StompAMole]),
             new(156.13f, [StompAMole]), new(KnockDown2, [KnockDown]),
         ],
-        Rows, UmadMitigation.Chaos);
+        [.. Rows, .. ThunderIIIPlanning.InvulnRows(set1, Thunder1, Thunder2), .. ThunderIIIPlanning.InvulnRows(set2, Thunder3, Thunder4)],
+        UmadMitigation.Chaos);
 
     private static readonly MitPlanEntry[] Rows =
     [

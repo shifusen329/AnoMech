@@ -64,7 +64,8 @@ public sealed class UmadP3FullScenario : IMultiplayerReplayable
         rolled = (bowelsState, limitCutState, blackHoleState);
 
         var cast = new UmadP3Cast { Chained = true };
-        world.Hp.Begin(MitigationPlan(bowelsState.ShortElement),
+        world.Hp.Begin(MitigationPlan(bowelsState.ShortElement,
+                [bowelsState.ThunderPlan, limitCutState.ThunderPlan, limitCutState.LastThunderPlan, blackHoleState.ThunderSet1, blackHoleState.ThunderSet2]),
             new Dictionary<MitSource, Func<SimCharacter?>>
             {
                 [UmadMitigation.Chaos] = () => cast.Chaos,
@@ -76,10 +77,11 @@ public sealed class UmadP3FullScenario : IMultiplayerReplayable
         world.Events.Add(BlackHoleAt, () => Start(blackHole, BlackHoleAt, () => blackHole.Play(world, strat?.BlackHole, blackHoleState, cast)));
     }
 
-    internal static MitPlanData MitigationPlan(Element shortElement) => MitPlanChain.Of(
-        (UmadP3BowelsOfAgonyMitigation.Plan(shortElement), 0f),
-        (UmadP3LimitCutMitigation.Plan(), LimitCutAt),
-        (UmadP3BlackHoleMitigation.Plan(), BlackHoleAt));
+    // `thunder` is each Thunder III set's plan, in order: Bowels of Agony's, Limit Cut's two, Black Hole's two.
+    internal static MitPlanData MitigationPlan(Element shortElement, ThunderIIIAssignment[] thunder) => MitPlanChain.Of(
+        (UmadP3BowelsOfAgonyMitigation.Plan(shortElement, thunder[0]), 0f),
+        (UmadP3LimitCutMitigation.Plan(thunder[1], thunder[2]), LimitCutAt),
+        (UmadP3BlackHoleMitigation.Plan(thunder[3], thunder[4]), BlackHoleAt));
 
     private void Start(IScenario slice, float at, Action play)
     {

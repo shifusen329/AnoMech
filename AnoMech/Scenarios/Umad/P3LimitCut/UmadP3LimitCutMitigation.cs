@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AnoMech.Core.Game.PartyMit;
+using AnoMech.Scenarios.Umad.P3BlackHole;
 using static AnoMech.Core.Game.PartyMit.MitActionId;
 using static AnoMech.Core.Game.PartyMit.SheetColumn;
 
@@ -25,6 +26,8 @@ internal static class UmadP3LimitCutMitigation
         new(Cyclone, "Cyclone", 198000f, null, ActionIds: [UmadConstants.ActionId.Cyclone]),
         new(UltimaBlasterCharge, "Ultima Blaster", 124000f, null, ActionIds: [UmadConstants.ActionId.UltimaBlasterCharge]),
         new(ThunderIII, "Thunder III", 566000f, null, TankBuster: true, ActionIds: [UmadConstants.ActionId.ThunderIII_Resolve]),
+        UmadMitigation.AutoAttack(UmadMitigation.Chaos, UmadConstants.ActionId.AutoAttack1),
+        UmadMitigation.AutoAttack(UmadMitigation.Exdeath, UmadConstants.ActionId.AutoAttack2),
     ];
 
     private const float Blaster1 = 8.89f;
@@ -34,7 +37,12 @@ internal static class UmadP3LimitCutMitigation
     private const uint PartyMit = MitPlanEntry.PartyMit;
     private const uint TankLb3 = MitPlanEntry.TankLb3;
 
-    public static MitPlanData Plan() => new(UmadMitigation.Profile, Hits,
+    private const float Thunder1 = 38.57f;
+    private const float Thunder2 = 41.60f;
+    private const float LastThunder1 = 55.83f;
+    private const float LastThunder2 = 58.86f;
+
+    public static MitPlanData Plan(ThunderIIIAssignment thunderPlan, ThunderIIIAssignment lastThunderPlan) => new(UmadMitigation.Profile, Hits,
         [
             new(Blaster1, [UltimaBlaster]), new(10.90f, [UltimaBlaster]), new(12.90f, [UltimaBlaster]), new(14.91f, [UltimaBlaster]),
             new(Blaster5, [UltimaBlaster]), new(18.93f, [UltimaBlaster]), new(CycloneHit, [Cyclone]), new(20.93f, [UltimaBlaster]),
@@ -42,10 +50,11 @@ internal static class UmadP3LimitCutMitigation
             new(30.95f, [UltimaBlasterCharge]), new(31.18f, [UltimaBlasterCharge]), new(31.40f, [UltimaBlasterCharge]),
             new(31.62f, [UltimaBlasterCharge]), new(31.85f, [UltimaBlasterCharge]), new(32.07f, [UltimaBlasterCharge]),
             new(32.29f, [UltimaBlasterCharge]), new(32.52f, [UltimaBlasterCharge]),
-            new(38.57f, [ThunderIII]), new(41.60f, [ThunderIII]),
-            new(55.83f, [ThunderIII]), new(58.86f, [ThunderIII]),
+            new(Thunder1, [ThunderIII]), new(Thunder2, [ThunderIII]),
+            new(LastThunder1, [ThunderIII]), new(LastThunder2, [ThunderIII]),
         ],
-        Rows, UmadMitigation.Chaos);
+        [.. Rows, .. ThunderIIIPlanning.InvulnRows(thunderPlan, Thunder1, Thunder2), .. ThunderIIIPlanning.InvulnRows(lastThunderPlan, LastThunder1, LastThunder2)],
+        UmadMitigation.Chaos);
 
     private static readonly MitPlanEntry[] Rows =
     [

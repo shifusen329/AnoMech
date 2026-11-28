@@ -34,6 +34,10 @@ public static class MitCatalogue
         new(MitActionId.LandWaker, "Land Waker", 0f, 8f, [Warrior], MitKind.Mit),
         new(MitActionId.DarkForce, "Dark Force", 0f, 8f, [DarkKnight], MitKind.Mit),
         new(MitActionId.GunmetalSoul, "Gunmetal Soul", 0f, 8f, [Gunbreaker], MitKind.Mit),
+        new(MitActionId.HallowedGround, "Hallowed Ground", 420f, 10f, [Paladin], MitKind.Mit),
+        new(MitActionId.Holmgang, "Holmgang", 240f, 10f, [Warrior], MitKind.Mit),
+        new(MitActionId.LivingDead, "Living Dead", 300f, 10f, [DarkKnight], MitKind.Mit),
+        new(MitActionId.Superbolide, "Superbolide", 360f, 10f, [Gunbreaker], MitKind.Mit),
 
         new(MitActionId.Temperance, "Temperance", 120f, 20f, [WhiteMage], MitKind.Mit),
         new(MitActionId.DivineCaress, "Divine Caress", 1f, 10f, [WhiteMage], MitKind.Shield, Requires: 3881),
@@ -103,11 +107,21 @@ public static class MitCatalogue
         _ => 0u,
     });
 
+    public static MitActionDef? InvulnFor(JobId job) => Find(job switch
+    {
+        Paladin => MitActionId.HallowedGround,
+        Warrior => MitActionId.Holmgang,
+        DarkKnight => MitActionId.LivingDead,
+        Gunbreaker => MitActionId.Superbolide,
+        _ => 0u,
+    });
+
     // A plan entry's button for one job, placeholders resolved.
     public static MitActionDef? For(uint actionId, JobId job) => actionId switch
     {
         MitPlanEntry.PartyMit => PartyMitFor(job),
         MitPlanEntry.TankLb3 => TankLb3For(job),
+        MitPlanEntry.Invuln => InvulnFor(job),
         _ => Find(actionId),
     };
 

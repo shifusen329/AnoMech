@@ -33,5 +33,6 @@ public static class UmadP1Hits
         new(GravityIII, "Gravity III", 62000f, UmadMitigation.Kefka, ActionIds: [UmadP1GravenConstants.ActionId.GravityIII]),
         new(IdyllicWill, "Idyllic Will", 209000f, null, ActionIds: [UmadConstants.ActionId.IdyllicWill]),
         new(IndulgentWill, "Indulgent Will", 206000f, null, ActionIds: [UmadConstants.ActionId.IndulgentWill]),
+        UmadMitigation.AutoAttack(UmadMitigation.Kefka, UmadConstants.ActionId.AutoAttack1),
     ];
 }

@@ -17,6 +17,7 @@ public sealed record MitPlanEntry(SheetColumn Column, uint ActionId, float At, s
     // Placeholder buttons, resolved per job by MitCatalogue.For.
     public const uint PartyMit = 0;
     public const uint TankLb3 = 1;
+    public const uint Invuln = 2;
 
     public bool IsExtra => Column == SheetColumn.Extras;
     public bool IsPreStart => At < 0f;

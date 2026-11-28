@@ -1,3 +1,4 @@
+using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game.PartyMit;
 
 namespace AnoMech.Scenarios.Umad;
@@ -19,4 +20,8 @@ public static class UmadMitigation
     // P3's bosses. The sheet puts most debuffs on Chaos and names Exdeath where it means him.
     public static readonly MitSource Chaos = new("Chaos");
     public static readonly MitSource Exdeath = new("Exdeath");
+
+    // Kefka's, Chaos's and Exdeath's autos all take about 91.5k off an unmitigated tank.
+    public static MitHitDef AutoAttack(MitSource boss, uint actionId)
+        => new($"auto_attack_{boss.Name.ToLowerInvariant()}", "Auto-attack", 150000f, boss, DamageKind.Physical, ActionIds: [actionId]);
 }

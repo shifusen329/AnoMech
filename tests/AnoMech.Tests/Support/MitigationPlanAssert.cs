@@ -48,7 +48,7 @@ internal static class MitigationPlanAssert
         foreach (var e in data.Entries)
         {
             var context = $"{scenario}: {e.Column} {e.ActionId} at {e.At} ({e.Label})";
-            if (e.ActionId is not (MitPlanEntry.PartyMit or MitPlanEntry.TankLb3))
+            if (e.ActionId is not (MitPlanEntry.PartyMit or MitPlanEntry.TankLb3 or MitPlanEntry.Invuln))
                 Assert.That(MitCatalogue.Find(e.ActionId), Is.Not.Null, context);
             Assert.That(e.At, Is.LessThanOrEqualTo(endsAt ?? lastHit), context);
             if (!e.IsPreStart) Assert.That(e.At, Is.GreaterThanOrEqualTo(0f), context);

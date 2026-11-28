@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AnoMech.Core.Game.PartyMit;
+using AnoMech.Scenarios.Umad.P3BlackHole;
 using static AnoMech.Core.Game.PartyMit.MitActionId;
 using static AnoMech.Core.Game.PartyMit.SheetColumn;
 
@@ -32,6 +33,8 @@ internal static class UmadP3BowelsOfAgonyMitigation
         new(ThunderIII, "Thunder III", 566000f, null, TankBuster: true, ActionIds: [UmadConstants.ActionId.ThunderIII_Resolve]),
         new(Shockwave, "Shockwave", 220000f, null, ActionIds: [UmadConstants.ActionId.Shockwave]),
         new(Cyclone, "Cyclone", 198000f, null, ActionIds: [UmadConstants.ActionId.Cyclone]),
+        UmadMitigation.AutoAttack(UmadMitigation.Chaos, UmadConstants.ActionId.AutoAttack1),
+        UmadMitigation.AutoAttack(UmadMitigation.Exdeath, UmadConstants.ActionId.AutoAttack2),
     ];
 
     private const float Bowels = 29.98f;
@@ -47,7 +50,7 @@ internal static class UmadP3BowelsOfAgonyMitigation
     private static string ElementKey(Element element) => element == Element.Water ? StraySpray : StrayFlames;
     private static string CrystalKey(Element element) => element == Element.Water ? Tsunami : Inferno;
 
-    public static MitPlanData Plan(Element shortElement)
+    public static MitPlanData Plan(Element shortElement, ThunderIIIAssignment thunderPlan)
     {
         var longElement = shortElement == Element.Water ? Element.Fire : Element.Water;
         return new(UmadMitigation.Profile, Hits,
@@ -57,7 +60,7 @@ internal static class UmadP3BowelsOfAgonyMitigation
                 new(Thunder1, [ThunderIII]), new(Thunder2, [ThunderIII]),
                 new(LongElement, [ElementKey(longElement)]), new(LongCrystal, [CrystalKey(longElement)]),
             ],
-            Rows, UmadMitigation.Chaos);
+            [.. Rows, .. ThunderIIIPlanning.InvulnRows(thunderPlan, Thunder1, Thunder2)], UmadMitigation.Chaos);
     }
 
     private static readonly MitPlanEntry[] Rows =

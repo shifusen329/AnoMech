@@ -2,6 +2,16 @@
 
 Notable changes to AnoMech. Versions match the plugin version shown in `/xlplugins`.
 
+## [Unreleased]
+
+### Fixed
+
+- **Tanks take the bosses' auto-attacks.** Kefka's, Chaos's and Exdeath's autos now take HP like every other hit: about 91.5k off a tank with no mitigation, less under Reprisal, Feint or the tank's own cooldowns. Before, they showed a stock number and the bar didn't move.
+
+### Changed
+
+- **Thunder III: the tank the plan says invulns now invulns.** With "MT invulns both" or "OT invulns both" (Bowels of Agony, Limit Cut and Black Hole), that tank's Hallowed Ground, Holmgang, Living Dead or Superbolide goes up 1.5s before the first hit, so it covers both hits and the autos between them. Like the rest of the mitigation plan, it's pressed for you unless you're practising, in which case it's graded.
+
 ## [0.5.4.0] - 2026-11-02 (testing)
 
 A testing build. To get it, turn on "Get plugin testing builds" in Dalamud's settings (Experimental), then opt AnoMech into testing builds in the plugin installer.

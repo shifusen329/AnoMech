@@ -14,6 +14,10 @@ public static class MitActionId
     public const uint LandWaker = 4240;
     public const uint DarkForce = 4241;
     public const uint GunmetalSoul = 17105;
+    public const uint HallowedGround = 30;
+    public const uint Holmgang = 43;
+    public const uint LivingDead = 3638;
+    public const uint Superbolide = 16152;
 
     // WHM
     public const uint Temperance = 16536;

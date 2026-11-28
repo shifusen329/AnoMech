@@ -1,13 +1,16 @@
 using AnoMech.Scenarios.Umad.P3BlackHole;
+using static AnoMech.Scenarios.Umad.P3BlackHole.ThunderIIIAssignment;
 
 namespace AnoMech.Tests;
 
 public class UmadP3BlackHoleMitigationTests
 {
-    [Test]
-    public void ThePlanHoldsForEveryComp()
+    [TestCase(OtInvulnsBoth, ShareOtFirst)]
+    [TestCase(MtInvulnsBoth, ShareMtFirst)]
+    [TestCase(ShareMtFirst, OtInvulnsBoth)]
+    public void ThePlanHoldsForEveryComp(ThunderIIIAssignment set1, ThunderIIIAssignment set2)
     {
-        MitigationPlanAssert.IsSound(UmadP3BlackHoleMitigation.Plan(), "Black Hole");
+        MitigationPlanAssert.IsSound(UmadP3BlackHoleMitigation.Plan(set1, set2), $"Black Hole, {set1}/{set2}");
     }
 
     [Test]

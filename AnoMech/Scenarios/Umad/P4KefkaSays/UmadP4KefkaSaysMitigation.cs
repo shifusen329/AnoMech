@@ -26,6 +26,7 @@ internal static class UmadP4KefkaSaysMitigation
         new(DeathBolt, "Death Bolt", 172000f, null, ActionIds: [UmadConstants.ActionId.DeathBolt, UmadConstants.ActionId.DeathBolt_Lie]),
         new(DeathWave, "Death Wave", 225000f, null, ActionIds: [UmadConstants.ActionId.DeathWave, UmadConstants.ActionId.DeathWave_Lie]),
         new(UltimaUpsurge, "Ultima Upsurge", 215000f, UmadMitigation.Kefka, ActionIds: [UmadConstants.ActionId.UltimaUpsurge]),
+        UmadMitigation.AutoAttack(UmadMitigation.Kefka, UmadConstants.ActionId.AutoAttack1),
     ];
 
     private const float GrandCross1 = 20.37f;

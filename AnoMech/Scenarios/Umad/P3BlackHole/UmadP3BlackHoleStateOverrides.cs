@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Game.PartyMit;
 
 namespace AnoMech.Scenarios.Umad.P3BlackHole;
 
@@ -26,6 +27,14 @@ public static class ThunderIIIPlanning
         ThunderIIIAssignment.ShareMtFirst  => (PartyRole.MainTank, PartyRole.OffTank),
         ThunderIIIAssignment.ShareOtFirst  => (PartyRole.OffTank, PartyRole.MainTank),
         _                                   => throw new System.ArgumentOutOfRangeException(nameof(plan), plan, null),
+    };
+
+    // The invuln the plan's tank pops before the first hit, so it covers both.
+    public static IEnumerable<MitPlanEntry> InvulnRows(ThunderIIIAssignment plan, float firstHit, float secondHit) => plan switch
+    {
+        ThunderIIIAssignment.MtInvulnsBoth => [new(SheetColumn.MT, MitPlanEntry.Invuln, firstHit - 1.5f, "Thunder III (invuln)", [firstHit, secondHit])],
+        ThunderIIIAssignment.OtInvulnsBoth => [new(SheetColumn.OT, MitPlanEntry.Invuln, firstHit - 1.5f, "Thunder III (invuln)", [firstHit, secondHit])],
+        _ => [],
     };
 }
 

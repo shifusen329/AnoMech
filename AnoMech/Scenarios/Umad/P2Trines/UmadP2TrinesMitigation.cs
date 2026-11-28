@@ -25,6 +25,7 @@ internal static class UmadP2TrinesMitigation
         new(TrinePoint, "Trine", 200000f, null, ActionIds: [UmadConstants.ActionId.TrinePoint]),
         new(WingsBuster, "Wings of Destruction", 900000f, null, TankBuster: true, ActionIds: [UmadConstants.ActionId.WingsOfDestructionBuster]),
         new(UltimateEmbrace, "Ultimate Embrace", 850000f, UmadMitigation.Kefka, TankBuster: true, ActionIds: [UmadConstants.ActionId.UltimateEmbrace]),
+        UmadMitigation.AutoAttack(UmadMitigation.Kefka, UmadConstants.ActionId.AutoAttack1),
     ];
 
     private const float LightOfJudgmentHit = 6.97f;

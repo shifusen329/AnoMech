@@ -28,6 +28,7 @@ internal static class UmadP2ForsakenMitigation
         new(Spellwave, "Spellwave", 189000f, UmadMitigation.Kefka, ActionIds: [UmadConstants.ActionId.Spellwave]),
         new(PastsEnd, "Past's End", 168000f, UmadMitigation.Kefka, ActionIds: [UmadConstants.ActionId.PastSEnd_Resolve, UmadConstants.ActionId.PastSEnd_CloneResolve]),
         new(FuturesEnd, "Future's End", 168000f, UmadMitigation.Kefka, ActionIds: [UmadConstants.ActionId.FutureSEnd_Resolve, UmadConstants.ActionId.FutureSEnd_CloneResolve]),
+        UmadMitigation.AutoAttack(UmadMitigation.Kefka, UmadConstants.ActionId.AutoAttack1),
     ];
 
     private const float ForsakenHit = 9.46f;
