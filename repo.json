@@ -6,7 +6,7 @@
         "Description": "Spawns fake party members and bosses client-side so you can practice raid mechanics without a full party.",
         "InternalName": "AnoMech",
         "AssemblyVersion": "0.5.3.3",
-        "TestingAssemblyVersion": "0.5.4.0",
+        "TestingAssemblyVersion": "0.5.4.1",
         "RepoUrl": "https://github.com/anomek/AnoMech",
         "ApplicableVersion": "any",
         "Tags": [
@@ -26,9 +26,9 @@
         "DownloadLinkInstall": "https://github.com/shifusen329/AnoMech/releases/latest/download/latest.zip",
         "IsHide": false,
         "IsTestingExclusive": false,
-        "DownloadLinkTesting": "https://github.com/shifusen329/AnoMech/releases/download/v0.5.4.0/latest.zip",
+        "DownloadLinkTesting": "https://github.com/shifusen329/AnoMech/releases/download/v0.5.4.1/latest.zip",
         "DownloadLinkUpdate": "https://github.com/shifusen329/AnoMech/releases/latest/download/latest.zip",
-        "LastUpdate": "1793647169"
+        "LastUpdate": "1795898177"
     },
     {
         "Author": "shifusen329",
