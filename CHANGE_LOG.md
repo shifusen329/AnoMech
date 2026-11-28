@@ -2,7 +2,9 @@
 
 Notable changes to AnoMech. Versions match the plugin version shown in `/xlplugins`.
 
-## [Unreleased]
+## [0.5.5.0] - 2026-11-28 (testing)
+
+A testing build, like 0.5.4.0: opt AnoMech into testing builds in the plugin installer to get it.
 
 ### Added
 
