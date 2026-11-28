@@ -2,11 +2,21 @@
 
 Notable changes to AnoMech. Versions match the plugin version shown in `/xlplugins`.
 
-## [Unreleased]
+## [0.5.4.1] - 2026-11-28 (testing)
+
+A testing build, like 0.5.4.0: opt AnoMech into testing builds in the plugin installer to get it.
 
 ### Fixed
 
 - **Tanks take the bosses' auto-attacks.** Kefka's, Chaos's and Exdeath's autos now take HP like every other hit: about 91.5k off a tank with no mitigation, less under Reprisal, Feint or the tank's own cooldowns. Before, they showed a stock number and the bar didn't move.
+- **Earthquake leaves everyone on 1 HP.** In P3 Black Hole and the full P3 run, Earthquake drops the whole party to 1 HP and leaves barriers alone, as it does in the fight. Before, it did nothing to HP.
+- **Astrologian: Horoscope, Microcosmos and Lightspeed.**
+  - Horoscope goes on the party around you, a Helios turns it into Horoscope Helios, and the second press ends it. It had no effect at all before, so the button never changed.
+  - Microcosmos ends Macrocosmos on the whole party, not only on you.
+  - Lightspeed carries the 2.5s cast-time cut the server sends with it.
+  - The statuses your actions grant now name you as their source, as the server's do.
+
+  Heals themselves still aren't simulated, so Horoscope and Microcosmos restore no HP yet.
 
 ### Changed
 
