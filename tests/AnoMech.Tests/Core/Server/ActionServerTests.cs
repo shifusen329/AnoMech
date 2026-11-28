@@ -110,6 +110,32 @@ public class ActionServerTests
     }
 
     [Test]
+    public void HoroscopeGoesOnThePartyNamingItsCasterUntilTheSecondPress()
+    {
+        const ushort horoscope = 1890, horoscopeHelios = 1891;
+        Install(JobId.Astrologian);
+        var tank = world.Party.Get(PartyRole.MainTank)!;
+        Press(16557, Player);
+        Step(0.1f);
+        Assert.That(tank.HasStatus(horoscope));
+        Assert.That(fake.BattleCharas.Player.Statuses.Keys, Does.Contain((horoscope, Player.GameObjectId.ObjectId)), "the client is told whose it is");
+        Press(37030, Player);
+        Assert.That(tank.HasStatus(horoscope), Is.False);
+        Assert.That(tank.HasStatus(horoscopeHelios));
+        Press(16558, Player);
+        Assert.That(Player.HasStatus(horoscopeHelios), Is.False);
+        Assert.That(tank.HasStatus(horoscopeHelios), Is.False);
+    }
+
+    [Test]
+    public void LightspeedCarriesTheServersCastTimeCut()
+    {
+        Install(JobId.Astrologian);
+        Press(3606, Player);
+        Assert.That(Player.FindStatus(841)!.Stacks, Is.EqualTo((ushort)65511));
+    }
+
+    [Test]
     public void TechnicalFinishsPartyBuffFollowsAsItsOwnAction()
     {
         Install(JobId.Dancer);

@@ -54,7 +54,7 @@ public sealed class ActionServer
     public ActionResult? Request(SimCharacter caster, uint actionId, ulong targetId, ushort sequence = 0)
     {
         if (Resolve(caster, actionId, targetId) is not { } result) return null;
-        ApplyResult(result);
+        ApplyResult(caster, result);
         var targets = result.Targets.Select(view.Character).OfType<SimCharacter>().ToList();
         var effect = Effect(caster, result, targets, sequence);
         var globalSequence = caster is SimPlayer
@@ -73,7 +73,7 @@ public sealed class ActionServer
     public ActionResult? Apply(SimCharacter caster, uint actionId, ulong targetId)
     {
         if (Resolve(caster, actionId, targetId) is not { } result) return null;
-        ApplyResult(result);
+        ApplyResult(caster, result);
         SendGauge(caster, result.Gauge);
         FollowUp(caster, result, shown: false);
         return result;
@@ -82,7 +82,7 @@ public sealed class ActionServer
     public void CastStarted(SimCharacter caster, uint actionId, ulong targetId)
     {
         var result = resolver.CastStarted(view, new ActionRequest((ulong)caster.GameObjectId, actionId, targetId), StateOf(caster), Rng);
-        ApplyStatuses(result.Statuses);
+        ApplyStatuses(caster, result.Statuses);
         SendGauge(caster, result.Gauge);
     }
 
@@ -101,7 +101,7 @@ public sealed class ActionServer
             if (caster is SimPlayer && !Natives.UserActions.Enabled) continue;
             var moving = caster is SimPlayer && (Natives.PlayerInput.MovementInputActive || Natives.PlayerInput.IsJumping);
             var result = resolver.Tick(view, SimWorldView.Of(caster), state, deltaSeconds, moving, Rng);
-            ApplyStatuses(result.Statuses);
+            ApplyStatuses(caster, result.Statuses);
             SendGauge(caster, result.Gauge);
         }
     }
@@ -126,15 +126,17 @@ public sealed class ActionServer
         return result;
     }
 
-    private void ApplyResult(ActionResult result)
+    private void ApplyResult(SimCharacter caster, ActionResult result)
     {
-        ApplyStatuses(result.Statuses);
+        ApplyStatuses(caster, result.Statuses);
         foreach (var zone in result.Zones)
             world.PlaceGroundZone(zone.Position, zone.Radius, zone.Status, zone.Duration,
                 (role, remaining) => HostReport.RoleStatus([role], zone.Status, remaining, 0));
     }
 
-    private void ApplyStatuses(IReadOnlyList<StatusChange> changes)
+    // The server names the caster as the source of what it grants. UNVERIFIED that the client's
+    // button swaps on a party-wide status (Horoscope, Microcosmos) look for its own.
+    private void ApplyStatuses(SimCharacter caster, IReadOnlyList<StatusChange> changes)
     {
         foreach (var change in changes)
         {
@@ -143,7 +145,7 @@ public sealed class ActionServer
             {
                 case StatusChangeKind.Grant:
                     target.RemoveStatus(change.Status);
-                    target.AddStatusParam(change.Status, change.Param, change.Duration).ShieldScale = change.ShieldScale;
+                    target.AddStatusParam(change.Status, change.Param, change.Duration).ShownAsFrom(caster).ShieldScale = change.ShieldScale;
                     break;
                 case StatusChangeKind.AddStack:
                     target.AddStatus(change.Status, change.Duration);
