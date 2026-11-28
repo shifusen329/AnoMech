@@ -22,14 +22,26 @@ internal sealed class SimWorldView(SimWorld world) : IWorld
 
     public static IActor Of(SimCharacter character) => new SimActor(character);
 
+    // The same world with the party standing on `centre`, so an action's range leaves no member out.
+    public IWorld GatheredOn(SimCharacter centre) => new Gathered(this, centre.Position);
+
+    private IEnumerable<SimCharacter> Members() => world.Party.ActiveMembers();
+
     private IEnumerable<SimCharacter> ActiveEnemies() => world.Children.OfType<SimEnemy>().Where(e => e.IsActive);
 
-    private sealed class SimActor(SimCharacter c) : IActor
+    private sealed class Gathered(SimWorldView view, Vector3 centre) : IWorld
+    {
+        public IActor? Find(ulong id) => view.Character(id) is { } c ? new SimActor(c, c is ISimPartyMember ? centre : null) : null;
+        public IEnumerable<IActor> Party => view.Members().Select(c => new SimActor(c, centre));
+        public IEnumerable<IActor> Enemies => view.Enemies;
+    }
+
+    private sealed class SimActor(SimCharacter c, Vector3? standingAt = null) : IActor
     {
         public ulong Id => (ulong)c.GameObjectId;
         public Job Job => c is ISimPartyMember m ? (Job)m.ClassJob : Job.None;
         public bool IsAlive => c.IsAlive();
-        public Vector3 Position => c.Position;
+        public Vector3 Position => standingAt ?? c.Position;
         public float HitboxRadius => c.HitboxRadius;
         public IReadOnlyList<StatusView> Statuses
             => c.ActiveStatuses.Select(s => new StatusView(s.StatusId, s.Stacks, s.RemainingTime, (ulong)s.SourceObject)).ToList();

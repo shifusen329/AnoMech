@@ -123,8 +123,10 @@ internal static partial class ClientParity
                 var targets = string.Join(" ", Value("targets").Split(' ', StringSplitOptions.RemoveEmptyEntries)
                     .Select(t => client.NameAt(uint.Parse(t, NumberStyles.HexNumber), at)));
                 return $"ability {actor} {Value("id")} at={Name("target")} hits=[{targets}] rot={Value("rot")} lock={Value("anim_lock")} var={Value("anim_var")} damage={Value("damage_type")} knockback={Value("knockback")}";
+            // Not its target: a peer still waiting for the copy of a status's source holds that seat's
+            // packets back, so the first result of a hit reaches a different seat there.
             case "impact":
-                return $"impact {actor} {Value("id")} target={Name("target")}";
+                return $"impact {actor} {Value("id")}";
             case "status_gain" or "status_lose":
                 return $"{kind} {actor} {Value("id")} source={Name("target")} {Value("detail")}";
             case "spawn" or "eobj_spawn" or "set_pos" or "move" or "npc_knockback":

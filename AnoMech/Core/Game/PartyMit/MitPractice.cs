@@ -94,8 +94,8 @@ public sealed class MitPractice
         }
         var target = p.Action.Kind == MitKind.Debuff ? DebuffTarget(p) : null;
         var targetId = (ulong)(target ?? member).GameObjectId;
-        if (member is SimPartyNpc) world.Server.Request(member, p.Action.ActionId, targetId);
-        else world.Server.Apply(member, p.Action.ActionId, targetId);
+        if (member is SimPartyNpc) world.Server.Request(member, p.Action.ActionId, targetId, reachesEveryone: true);
+        else world.Server.Apply(member, p.Action.ActionId, targetId, reachesEveryone: true);
         var pressedAt = p.IsPreStart ? p.At : now;
         lastPress[key] = pressedAt;
         presses.Add(new MitPress(p.Slot, p.Action.ActionId, pressedAt));

@@ -2,6 +2,13 @@
 
 Notable changes to AnoMech. Versions match the plugin version shown in `/xlplugins`.
 
+## [Unreleased]
+
+### Fixed
+
+- **The plan's mitigation reaches you wherever the bots stand.** Mitigation pressed for a seat (a bot's, or yours when you aren't practising) now covers the whole party, Sacred Soil included. Before, a bot's Expedient or Shake It Off missed anyone outside its range, so on some pulls you were told a hit would have killed you for mitigation you had no say in: Wave Cannon in Graven Image 1, the Cyclones in Limit Cut. Your own presses keep their real range.
+- **Multiplayer: a reset in P3 Black Hole or P3 Full phase** was reported as leaving host and guests out of step. They weren't: guests got the same hits a few frames apart, in a different order across players.
+
 ## [0.5.4.1] - 2026-11-28 (testing)
 
 A testing build, like 0.5.4.0: opt AnoMech into testing builds in the plugin installer to get it.

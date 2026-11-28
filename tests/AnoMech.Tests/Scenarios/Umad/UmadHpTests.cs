@@ -21,21 +21,28 @@ public class UmadHpTests
         typeof(AnoMech.Scenarios.Umad.P3Full.UmadP3FullScenario),
     ];
 
+    // The player in every seat on a fixed seed, since which seat is theirs changes who presses what,
+    // and one seed nobody has seen. `-- TestRunParameters.Parameter(name="HpSeed", value="123")`
+    // replays one seed alone.
+    private static IEnumerable<(int Seed, PartyRole? Seat)> Runs()
+    {
+        if (TestContext.Parameters.Get("HpSeed", 0) is var pinned and not 0) return [(pinned, null)];
+        return Enum.GetValues<PartyRole>().Select(seat => (100 + (int)seat, (PartyRole?)seat)).Append((Random.Shared.Next(), null));
+    }
+
     [TestCaseSource(nameof(StratsWithADamageModel))]
     public void NobodyRunsOutOfHp(Type scenarioType, int strat)
     {
         if (NotYetSound.Contains(scenarioType))
-            Assert.Ignore("its damage table still runs healthy players out at Stomp-a-Mole and Cyclone; running out of HP doesn't kill by default until it passes");
-        // `-- TestRunParameters.Parameter(name="HpSeed", value="123")` replays one seed.
-        var pinned = TestContext.Parameters.Get("HpSeed", 0);
-        var seeds = pinned != 0 ? 1 : TestContext.Parameters.Get("HpSeeds", 1);
+            Assert.Ignore("in the phase's last seconds a healer takes an auto and a tower or stack within a second, and a DPS a stack and a tower in two; "
+                          + "the steady refill that stands in for healing can't cover that, so this waits for healer bots");
         var ranOut = new List<string>();
-        for (var i = 0; i < seeds; i++)
+        foreach (var (seed, seat) in Runs())
         {
-            var seed = pinned != 0 ? pinned : Random.Shared.Next();
             var watching = false;
             var run = ScenarioRun.Execute(scenarioType, strat, seed, new ScenarioRunOptions
             {
+                PlayerRole = seat,
                 // Mitigation required, as the damage tables assume: bots press their limit breaks.
                 UserActionsEnabled = true,
                 Configure = c => c.EnableTankMitigation = true,
@@ -44,7 +51,7 @@ public class UmadHpTests
                     if (watching) return;
                     watching = true;
                     probe.World.Hp.RanOut += (who, hit) =>
-                        ranOut.Add($"seed {seed}: {(who as ISimPartyMember)?.Role.ShortLabel()} ran out to {hit.Name} at t={probe.World.Events.Elapsed:F2}");
+                        ranOut.Add($"seed {seed}{(seat is { } s ? $" as {s.ShortLabel()}" : "")}: {(who as ISimPartyMember)?.Role.ShortLabel()} ran out to {hit.Name} at t={probe.World.Events.Elapsed:F2}");
                 },
             });
             Assert.That(run.Passed, run.ToString);

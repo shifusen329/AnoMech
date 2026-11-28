@@ -58,6 +58,15 @@ public class MitPracticeTests
     }
 
     [Test]
+    public void APressThePlanMakesReachesTheWholePartyWhereverItsBotStands()
+    {
+        Slot(PartyRole.MeleeDpsA).SetPosition(new Placement(new System.Numerics.Vector3(60f, 0f, 0f), 0f));
+        world.MitPractice.Begin(Data(new MitPlanEntry(SheetColumn.OT, MitPlanEntry.PartyMit, 1f, "Big Hit", [5f])));
+        Step(1.1f);
+        Assert.That(Slot(PartyRole.MeleeDpsA).HasStatus(1362));
+    }
+
+    [Test]
     public void BotsPressWithPracticeOff()
     {
         world.MitPractice.Enabled = false;

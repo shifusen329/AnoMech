@@ -16,6 +16,7 @@ public sealed class ActionServer
 {
     // UNVERIFIED: retail's EffectResult arrives 0.5-1 s after the ActionEffect.
     private const float EffectResultDelay = 0.5f;
+    private const float WholeArena = 1000f;
 
     private readonly SimWorld world;
     private readonly SimWorldView view;
@@ -50,11 +51,12 @@ public sealed class ActionServer
     }
 
     // Shown to everyone: the ActionEffect aimed and listing its targets, with `sequence` naming the
-    // player's own request.
-    public ActionResult? Request(SimCharacter caster, uint actionId, ulong targetId, ushort sequence = 0)
+    // player's own request. `reachesEveryone`: no range applies, for a press the sim makes on a
+    // seat's behalf from wherever its bot happens to stand.
+    public ActionResult? Request(SimCharacter caster, uint actionId, ulong targetId, ushort sequence = 0, bool reachesEveryone = false)
     {
-        if (Resolve(caster, actionId, targetId) is not { } result) return null;
-        ApplyResult(caster, result);
+        if (Resolve(caster, actionId, targetId, reachesEveryone) is not { } result) return null;
+        ApplyResult(caster, result, reachesEveryone);
         var targets = result.Targets.Select(view.Character).OfType<SimCharacter>().ToList();
         var effect = Effect(caster, result, targets, sequence);
         var globalSequence = caster is SimPlayer
@@ -70,10 +72,10 @@ public sealed class ActionServer
     }
 
     // What the action does without anything shown, for a seat whose client shows its own presses.
-    public ActionResult? Apply(SimCharacter caster, uint actionId, ulong targetId)
+    public ActionResult? Apply(SimCharacter caster, uint actionId, ulong targetId, bool reachesEveryone = false)
     {
-        if (Resolve(caster, actionId, targetId) is not { } result) return null;
-        ApplyResult(caster, result);
+        if (Resolve(caster, actionId, targetId, reachesEveryone) is not { } result) return null;
+        ApplyResult(caster, result, reachesEveryone);
         SendGauge(caster, result.Gauge);
         FollowUp(caster, result, shown: false);
         return result;
@@ -114,9 +116,10 @@ public sealed class ActionServer
         clock = 0f;
     }
 
-    private ActionResult? Resolve(SimCharacter caster, uint actionId, ulong targetId)
+    private ActionResult? Resolve(SimCharacter caster, uint actionId, ulong targetId, bool reachesEveryone = false)
     {
-        var result = resolver.Resolve(view, new ActionRequest((ulong)caster.GameObjectId, actionId, targetId), StateOf(caster), Rng);
+        var seen = reachesEveryone ? view.GatheredOn(caster) : view;
+        var result = resolver.Resolve(seen, new ActionRequest((ulong)caster.GameObjectId, actionId, targetId), StateOf(caster), Rng);
         foreach (var warning in result.Warnings) DiagnosticLog.Warn($"[ActionServer] {warning}");
         if (result.Rejected is { } reason)
         {
@@ -126,11 +129,11 @@ public sealed class ActionServer
         return result;
     }
 
-    private void ApplyResult(SimCharacter caster, ActionResult result)
+    private void ApplyResult(SimCharacter caster, ActionResult result, bool reachesEveryone = false)
     {
         ApplyStatuses(caster, result.Statuses);
         foreach (var zone in result.Zones)
-            world.PlaceGroundZone(zone.Position, zone.Radius, zone.Status, zone.Duration,
+            world.PlaceGroundZone(zone.Position, reachesEveryone ? WholeArena : zone.Radius, zone.Status, zone.Duration,
                 (role, remaining) => HostReport.RoleStatus([role], zone.Status, remaining, 0));
     }
 
