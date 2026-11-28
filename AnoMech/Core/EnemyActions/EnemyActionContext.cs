@@ -66,6 +66,9 @@ public sealed class EnemyActionContext
         if (outcomes.TryGetValue(who, out var outcome) && outcome.Damage is { } shown) outcome.Damage = (amount, shown.Kind);
     }
 
+    // Leaves the character on exactly `hp` at TimingSpec.DamageDelay, barriers untouched.
+    public void LeaveAtHp(SimCharacter who, ushort hp) => Outcome(who).LeftAtHp = hp;
+
     // Decided now; moves the character after `delay` (null = TimingSpec.DamageDelay), unless it died
     // meanwhile. knockbackRow goes into the ActionEffect; null for a push with no Knockback sheet
     // row. The first push wins.
@@ -120,6 +123,7 @@ public sealed class EnemyActionContext
     {
         public SimCharacter Target { get; } = target;
         public (uint Amount, DamageKind Kind)? Damage { get; set; }
+        public ushort? LeftAtHp { get; set; }
         public bool Killed { get; set; }
         public bool Dodged { get; set; }
         public string? Explanation { get; set; }

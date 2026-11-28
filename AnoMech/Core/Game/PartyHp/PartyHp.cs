@@ -139,6 +139,15 @@ public sealed class PartyHp
         Draw(victim, pool, now);
     }
 
+    // A hit that leaves its target on exactly `hp`: no class share, mitigation or barrier applies.
+    internal void SetHp(SimCharacter victim, float hp)
+    {
+        if (!victim.IsAlive() || !pools.TryGetValue(victim, out var pool)) return;
+        var now = clock();
+        pool.SetTo(now, hp);
+        Draw(victim, pool, now);
+    }
+
     // A hit the scenario lands itself, with no EnemyAction; `actionId` names it in a death.
     public void Hit(SimCharacter victim, string key, uint actionId)
     {

@@ -107,7 +107,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
             else
                 caster.Face(target.Position);
         }
-        var outcomes = delivery.Outcomes.Where(o => o.Damage is not null || o.Push is not null || o.Dodged || o.StatusGains.Count > 0).ToList();
+        var outcomes = delivery.Outcomes.Where(o => o.Damage is not null || o.LeftAtHp is not null || o.Push is not null || o.Dodged || o.StatusGains.Count > 0).ToList();
         var listed = new List<SimCharacter>();
         if (target is not null) listed.Add(target);
         listed.AddRange(outcomes.Select(o => o.Target));
@@ -121,6 +121,11 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
             if (outcome?.Damage is { } damage)
             {
                 effects.Add(ActionEffectEntry.Damage(damage.Amount, damage.Kind.AttackType()));
+                confirmations.Add((who, (byte)targets.Count));
+            }
+            else if (outcome?.LeftAtHp is { } hp)
+            {
+                effects.Add(ActionEffectEntry.SetHp(hp));
                 confirmations.Add((who, (byte)targets.Count));
             }
             // A push that deals nothing still gets a typeless zero hit, and no EffectResult; an
@@ -186,7 +191,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
 
         delivery.Outcomes = ctx.Outcomes;
         // Ahead of the deaths it shares a time with, so the killing hit lands on a living target.
-        if (ctx.Outcomes.Any(o => o.Damage is not null))
+        if (ctx.Outcomes.Any(o => o.Damage is not null || o.LeftAtHp is not null))
             Schedule(action.Timing.DamageDelay, () => ConfirmDamage(delivery));
         foreach (var (status, revealAt) in ctx.HiddenStatuses)
             Schedule(revealAt, status.Reveal);
@@ -265,6 +270,8 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         if (delivery.ImpactDue) return;
         foreach (var landing in delivery.Landings) world.Hp.Land(landing);
         delivery.Landings = [];
+        foreach (var outcome in delivery.Outcomes)
+            if (outcome.LeftAtHp is { } hp && !outcome.Killed) world.Hp.SetHp(outcome.Target, hp);
         foreach (var (who, index) in delivery.Confirmations)
             if (who.Proxy is { Exists: true } chara)
                 chara.ReceiveEffectResult(delivery.Sequence, index, world.Hp.ClientHealth(who) ?? chara.Health);

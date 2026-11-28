@@ -34,6 +34,7 @@ public readonly record struct ActionEffectEntry(byte Type, byte Param0, byte Par
     private const byte StatusGainType = 0x0E;
     private const byte KnockbackType = 0x1F;
     private const byte ActionMarkerType = 0x1B;
+    private const byte SetHpType = 0x4A;
     private const byte UnaspectedElement = 7;
     // Param4 bit: Param3 carries bits 16-23 of the amount.
     private const byte LargeValueFlag = 0x40;
@@ -53,6 +54,10 @@ public readonly record struct ActionEffectEntry(byte Type, byte Param0, byte Par
     // of the status's strength (10 for Battle Litany's 10%); whether the client reads it is
     // UNVERIFIED.
     public static ActionEffectEntry StatusGain(ushort statusId, byte param0 = 0) => new(StatusGainType, param0, 0, 0, 0, 0, statusId);
+
+    // Leaves the target on exactly `hp`, barriers untouched. The EffectResult moves the bar;
+    // UNVERIFIED that the client shows anything for the entry itself.
+    public static ActionEffectEntry SetHp(ushort hp) => new(SetHpType, 0, 0, 0, 0, 0, hp);
 
     public static ActionEffectEntry Knockback(uint knockbackRow) => new(KnockbackType, 0, 0, 0, 0, 0, (ushort)knockbackRow);
 

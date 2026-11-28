@@ -149,6 +149,36 @@ public class EnemyActionHpTests
     }
 
     [Test]
+    public void AnActionThatLeavesEveryoneOnOneHpIgnoresBarriersAndKillsNoOne()
+    {
+        const float afterEarthquakeLands = 7.5f;
+        world.Hp.Begin(Data(100000f));
+        world.Party.Player!.AddStatus(1362, 30f);
+        kefka.Cast(UmadActions.Earthquake);
+        Step(afterEarthquakeLands);
+
+        var effect = fake.BattleCharas.EffectsReceived.Last(e => e.ActionId == UmadConstants.ActionId.Earthquake_Raidwide);
+        Assert.That(effect.Targets, Has.Count.EqualTo(8));
+        Assert.That(effect.Targets!.Select(t => t.Effects![0]), Has.All.EqualTo(ActionEffectEntry.SetHp(1)));
+        foreach (var member in world.Party.AllMembers())
+        {
+            Assert.That(member.IsAlive());
+            Assert.That(world.Hp.Hp(member), Is.EqualTo(1f));
+            Assert.That(member.Proxy!.Health, Is.EqualTo(1u));
+        }
+        Assert.That(world.Party.Player!.ShieldOverride, Is.GreaterThan(0f), "Divine Veil is still up");
+        Assert.That(deaths, Is.Empty);
+    }
+
+    [Test]
+    public void LeavingEveryoneOnOneHpDoesNothingWithoutADamageModel()
+    {
+        kefka.Cast(UmadActions.Earthquake);
+        Step(7.5f);
+        Assert.That(HpShare(PartyRole.MeleeDpsA), Is.EqualTo(1f));
+    }
+
+    [Test]
     public void AMitigationCheckLeavesTrackedBarriersToTheDamage()
     {
         fake.UserActions.Enabled = true;

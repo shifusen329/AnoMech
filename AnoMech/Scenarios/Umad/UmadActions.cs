@@ -414,6 +414,13 @@ public static class UmadActions
         Timing = new() { DamageDelay = 0.17f },
     };
 
+    public static readonly EnemyAction Earthquake = new(UmadConstants.ActionId.Earthquake_Raidwide)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [LeaveAtHp(1)],
+        Timing = new() { DamageDelay = 2.4f },
+    };
+
     public static readonly EnemyAction EarthquakeCleanse = new(UmadConstants.ActionId.Earthquake_Cleanse)
     {
         Cast = new() { AnimationLock = 1.1f },

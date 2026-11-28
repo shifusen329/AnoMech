@@ -280,7 +280,7 @@ public static class UmadConstants
         public const uint KefkaRest                    = 0xC554U; // single-target, cast 3.0s
         public const uint KefkaUnrest                  = 0xC555U; // single-target, instant
         public const uint Earthquake                   = 0xC571U; // single-target, cast 5.0s
-        public const uint Earthquake_Visual              = 0xC572U; // circle r=100, cast 5.0s
+        public const uint Earthquake_Raidwide          = 0xC572U; // circle r=100, cast 5.0s
         public const uint ThrummingThunderIII_Cast     = 0xC5DEU; // single-target, cast 5.0s; P3 cast variant, base = 0xBA9F
     }
 

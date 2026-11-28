@@ -33,6 +33,14 @@ public sealed class HpPool(float max, float topUpGap, float healPerSecond = 0f)
         return left;
     }
 
+    // The refill restarts from `hp`; hits in flight still count against it.
+    public void SetTo(float now, float hp)
+    {
+        Hp = Math.Clamp(hp, 0f, Max);
+        afterLastHit = Hp;
+        lastHit = now;
+    }
+
     // One HP, for a member who ran out and lives on.
     public void KeepAlive()
     {

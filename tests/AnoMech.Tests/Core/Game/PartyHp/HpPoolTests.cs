@@ -95,6 +95,17 @@ public class HpPoolTests
     }
 
     [Test]
+    public void SettingHpRestartsTheRefillFromThere()
+    {
+        var pool = new HpPool(100f, 3f, healPerSecond: 0.1f);
+        pool.SetTo(10f, 1f);
+        Assert.That(pool.Hp, Is.EqualTo(1f));
+        pool.TopUp(12f);
+        Assert.That(pool.Hp, Is.EqualTo(21f).Within(1e-3f));
+        Assert.That(pool.Projected(14f), Is.EqualTo(100f));
+    }
+
+    [Test]
     public void KeepAliveLeavesOneHp()
     {
         var pool = new HpPool(100f, 3f);

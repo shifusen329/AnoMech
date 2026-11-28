@@ -32,6 +32,9 @@ public static class EnemyActionEffects
 
     public static VulnSpec ProtectedBy(ushort statusId) => VulnSpec.None.ProtectedBy(statusId);
 
+    // Leaves everyone hit on exactly `hp`, whatever their barriers and mitigation. Survivors only.
+    public static IEnemyActionEffect LeaveAtHp(ushort hp) => new LeaveAtHpEffect(hp);
+
     // Survivors only. delayToEffectResult as EnemyActionContext.AddStatus: retail does this for some
     // statuses (Damage Down, Sleep, Confused, HP Penalty, long resistance downs) and not others
     // (vulns, Ruin, Doom, stuns, short resistance downs). It's chosen per status within an action;
@@ -142,6 +145,16 @@ internal sealed class DamageEffect(VulnSpec vulns, Severity severity, Distributi
     // `cause` "" kills with no explanation of its own.
     private static string? Explain(string? reason, string cause)
         => cause.Length == 0 ? reason : reason is null ? cause : $"{reason}; {cause}";
+}
+
+internal sealed class LeaveAtHpEffect(ushort hp) : IEnemyActionEffect
+{
+    public void Apply(EnemyActionContext ctx, IReadOnlyList<SimCharacter> hits)
+    {
+        foreach (var target in hits)
+            if (!ctx.IsKilled(target) && target.IsAlive())
+                ctx.LeaveAtHp(target, hp);
+    }
 }
 
 internal sealed class ApplyStatusEffect(ushort statusId, float duration, bool delayToEffectResult, byte entryParam) : IEnemyActionEffect
