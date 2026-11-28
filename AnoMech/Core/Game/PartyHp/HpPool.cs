@@ -41,6 +41,15 @@ public sealed class HpPool(float max, float topUpGap, float healPerSecond = 0f)
         lastHit = now;
     }
 
+    // On top of the refill, which carries on from the new level.
+    public void Heal(float now, float amount)
+    {
+        var healed = MathF.Min(Max, HpAt(now) + amount);
+        if (lastHit is { } last && now - last <= topUpGap)
+            afterLastHit = healed - healPerSecond * Max * (now - last);
+        Hp = healed;
+    }
+
     // One HP, for a member who ran out and lives on.
     public void KeepAlive()
     {

@@ -4,6 +4,19 @@ Notable changes to AnoMech. Versions match the plugin version shown in `/xlplugi
 
 ## [Unreleased]
 
+### Added
+
+- **Your heals restore HP.** In a Dancing Mad run with a full party, healing actions now move the bars. Each heal shows its number on its target and lands with it.
+  - Direct heals for all four healers, and Clemency, Equilibrium, Second Wind, Curing Waltz and Vercure. Benediction heals to full, and Essential Dignity heals more the lower its target is.
+  - **Regens tick every 3s:** Regen, Medica II and III, Aspected Benefic and Helios, Helios Conjunction, Celestial Opposition, Asylum, Whispering Dawn, Seraphism, Kerachole, Physis II, Collective Unconscious, Equilibrium and Aurora. A tick moves the bar without showing a number.
+  - **Horoscope and Microcosmos heal on their second press:** Horoscope for 200 potency (400 once a Helios upgraded it), Microcosmos for 200 plus half the damage taken under Macrocosmos.
+  - **Healing buffs count:** Temperance, Neutral Sect, Dissipation, Fey Illumination and Philosophia raise the heals you cast; Krasis, Asylum, Physis II, Protraction, Rampart and Thrill of Battle raise the heals a target receives. Zoe boosts the heal as well as the barrier.
+  - **More barriers and mitigation count against damage:** Divine Benison, Eukrasian Diagnosis, Celestial Intersection and Haima; Aquaveil and Taurochole.
+  - The heals in the bots' mitigation plan (Concitation, Helios Conjunction, Eukrasian Prognosis, Holos, Consolation) restore HP too.
+  - In multiplayer the host works out a guest's heals. The guest sees the bars rise, but no heal numbers on their own actions.
+
+  Not yet: the bots don't heal on their own, so HP still also comes back by itself between hits. Heals have no critical hits. Nothing heals when a status runs out (Horoscope, Macrocosmos, Earthly Star, Excogitation, Liturgy of the Bell), and Kardia and lifesteal aren't simulated. Asylum and Sacred Soil go down at your feet, not where you aim them.
+
 ### Fixed
 
 - **The plan's mitigation reaches you wherever the bots stand.** Mitigation pressed for a seat (a bot's, or yours when you aren't practising) now covers the whole party, Sacred Soil included. Before, a bot's Expedient or Shake It Off missed anyone outside its range, so on some pulls you were told a hit would have killed you for mitigation you had no say in: Wave Cannon in Graven Image 1, the Cyclones in Limit Cut. Your own presses keep their real range.

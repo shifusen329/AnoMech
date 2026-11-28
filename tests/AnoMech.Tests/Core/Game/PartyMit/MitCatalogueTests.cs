@@ -33,7 +33,7 @@ public class MitCatalogueTests
             Assert.That(known, Is.Not.Empty, $"{def.Name} grants no status the damage model reads");
             Assert.That(known.Select(g => g.Duration), Does.Contain(def.Duration), def.Name);
             foreach (var alias in def.Aliases ?? [])
-                Assert.That(Rules.GrantsOf(alias), Is.EquivalentTo(Rules.GrantsOf(def.ActionId)), $"{def.Name} alias {alias}");
+                Assert.That(Rules.GrantsOf(alias).Where(g => Mitigation.ByStatusId.ContainsKey(g.StatusId)), Is.EquivalentTo(known), $"{def.Name} alias {alias}");
         }
     }
 

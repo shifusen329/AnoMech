@@ -31,6 +31,7 @@ public readonly record struct ActionEffectEntry(byte Type, byte Param0, byte Par
 {
     private const byte DodgeType = 0x01;
     private const byte DamageType = 0x03;
+    private const byte HealType = 0x04;
     private const byte StatusGainType = 0x0E;
     private const byte KnockbackType = 0x1F;
     private const byte ActionMarkerType = 0x1B;
@@ -47,6 +48,9 @@ public readonly record struct ActionEffectEntry(byte Type, byte Param0, byte Par
         DamageType, 0,
         attackType == 0 ? (byte)0 : (byte)(UnaspectedElement << 4 | (attackType & 0x0F)),
         0, (byte)(amount >> 16), amount > ushort.MaxValue ? LargeValueFlag : (byte)0, (ushort)amount);
+
+    public static ActionEffectEntry Heal(uint amount) => new(
+        HealType, 0, 0, 0, (byte)(amount >> 16), amount > ushort.MaxValue ? LargeValueFlag : (byte)0, (ushort)amount);
 
     public static ActionEffectEntry Dodge() => new(DodgeType, 0, 0, 0, 0, 0, 0);
 

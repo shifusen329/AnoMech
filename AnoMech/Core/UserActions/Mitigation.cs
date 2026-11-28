@@ -99,9 +99,12 @@ public readonly record struct Mitigation(
         [1873] = new(Damage: 0.10f),   // Temperance, on the party (UNVERIFIED id; 1872 is the WHM's own)
         [1219] = new(Damage: 0.10f),   // Confession (Plenary Indulgence)
         [3903] = new(ShieldAbsolute: 32563f),   // Divine Caress
+        [1218] = new(ShieldAbsolute: 43000f),   // Divine Benison
+        [2708] = new(Damage: 0.15f),   // Aquaveil
         [3896] = new(Damage: 0.10f),   // Sun Sign
         [849]  = new(Damage: 0.10f),   // Collective Unconscious
         [1921] = new(ShieldAbsolute: 32056f),   // Neutral Sect's barrier
+        [1889] = new(ShieldAbsolute: 34400f),   // Intersection
         [2711] = new(Damage: 0.10f),   // Desperate Measures (Expedient)
         [299]  = new(Damage: 0.10f),   // Sacred Soil
         [317]  = new(Magic: 0.05f),    // Fey Illumination
@@ -111,6 +114,9 @@ public readonly record struct Mitigation(
         [3003] = new(Damage: 0.10f),   // Holos
         [3365] = new(ShieldAbsolute: 26792f),   // Holosakos
         [2609] = new(ShieldAbsolute: 31516f),   // Eukrasian Prognosis
+        [2607] = new(ShieldAbsolute: 46440f),   // Eukrasian Diagnosis
+        [2612] = new(ShieldAbsolute: 25800f, ShieldHits: 5),   // Haima
+        [2619] = new(Damage: 0.10f),   // Taurochole
         [2613] = new(ShieldAbsolute: 19111f, ShieldHits: 5),   // Panhaima
     };
 

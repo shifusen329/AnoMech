@@ -7,6 +7,7 @@ using AnoMech.Core.Game.PartyMit;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
+using RuleSim.Actions;
 
 namespace AnoMech.Core.Game.PartyHp;
 
@@ -24,6 +25,8 @@ public sealed class PartyHp
     private const float WarnHold = 3f;
     // How often a refilling bar is redrawn; a hit draws at once. UNVERIFIED cosmetic rate.
     private const float RedrawInterval = 0.25f;
+    // How far back damage taken is remembered, for a heal that returns a share of it.
+    private const float TakenMemory = 60f;
 
     private readonly SimWorld world;
     private MitPlanData? data;
@@ -34,6 +37,7 @@ public sealed class PartyHp
     private readonly Dictionary<SimCharacter, float> warnedAt = [];
     private readonly Dictionary<SimCharacter, float> drawnAt = [];
     private readonly HashSet<uint> unmodelled = [];
+    private readonly Dictionary<SimCharacter, List<(float At, float Loss)>> taken = [];
 
     internal PartyHp(SimWorld world)
     {
@@ -134,6 +138,7 @@ public sealed class PartyHp
         var ledger = Ledger(victim);
         ledger.Commit(victim);
         if (pool.Land(now, landing.Result.HpLoss, landing.Hit.Fresh, reserved: true) < 1f) pool.KeepAlive();
+        Remember(victim, now, landing.Result.HpLoss);
         if (landing.RanOut && !landing.Kills) Warn(victim, landing, now);
         victim.ShieldOverride = ledger.Remaining / pool.Max;
         Draw(victim, pool, now);
@@ -146,6 +151,36 @@ public sealed class PartyHp
         var now = clock();
         pool.SetTo(now, hp);
         Draw(victim, pool, now);
+    }
+
+    // What a heal restores on `target`: its potency on the healer's stats, plus its share of the
+    // damage the target took lately. Null where HP isn't tracked.
+    internal float? HealAmount(HealResult heal, SimCharacter target)
+    {
+        if (!Active || !target.IsAlive() || !pools.TryGetValue(target, out var pool)) return null;
+        if (heal.ToFull) return pool.Max;
+        var amount = heal.Potency * data!.Profile.HpPerPotency(heal.Source);
+        if (heal.DamageShare > 0f && taken.TryGetValue(target, out var hits))
+        {
+            var since = clock() - heal.DamageWindow;
+            amount += heal.DamageShare * hits.Where(h => h.At >= since).Sum(h => h.Loss);
+        }
+        return amount;
+    }
+
+    internal void Heal(SimCharacter target, float amount)
+    {
+        if (amount <= 0f || !target.IsAlive() || !pools.TryGetValue(target, out var pool)) return;
+        var now = clock();
+        pool.Heal(now, amount);
+        Draw(target, pool, now);
+    }
+
+    private void Remember(SimCharacter victim, float now, float loss)
+    {
+        if (!taken.TryGetValue(victim, out var hits)) taken[victim] = hits = [];
+        hits.RemoveAll(h => now - h.At > TakenMemory);
+        hits.Add((now, loss));
     }
 
     // A hit the scenario lands itself, with no EnemyAction; `actionId` names it in a death.
@@ -207,6 +242,7 @@ public sealed class PartyHp
         warnedAt.Clear();
         drawnAt.Clear();
         unmodelled.Clear();
+        taken.Clear();
     }
 
     private SimCharacter? Source(MitSource source) => sources.TryGetValue(source, out var actor) ? actor() : null;

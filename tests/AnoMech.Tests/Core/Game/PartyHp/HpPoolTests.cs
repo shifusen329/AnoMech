@@ -106,6 +106,19 @@ public class HpPoolTests
     }
 
     [Test]
+    public void AHealAddsToTheRefillAndStopsAtTheMax()
+    {
+        var pool = new HpPool(100f, 3f, healPerSecond: 0.1f);
+        pool.Land(0f, 80f);
+        pool.Heal(1f, 25f);
+        Assert.That(pool.Hp, Is.EqualTo(55f).Within(1e-3f), "20 left, 10 refilled, 25 healed");
+        pool.TopUp(2f);
+        Assert.That(pool.Hp, Is.EqualTo(65f).Within(1e-3f), "the refill carries on from there");
+        pool.Heal(2f, 500f);
+        Assert.That(pool.Hp, Is.EqualTo(100f));
+    }
+
+    [Test]
     public void KeepAliveLeavesOneHp()
     {
         var pool = new HpPool(100f, 3f);

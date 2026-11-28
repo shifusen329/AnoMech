@@ -25,8 +25,9 @@ public sealed class ActionServer
     private readonly List<PendingResult> pendingResults = [];
     private readonly List<PendingFollowUp> pendingFollowUps = [];
     private float clock;
+    private float untilRegenTick = Healing.TickSeconds;
 
-    private sealed record PendingResult(float At, SimCharacter Target, uint Sequence, byte Index);
+    private sealed record PendingResult(float At, SimCharacter Target, uint Sequence, byte Index, float Heal);
     private sealed record PendingFollowUp(float At, SimCharacter Caster, uint ActionId, bool Shown);
 
     internal ActionServer(SimWorld world)
@@ -47,7 +48,7 @@ public sealed class ActionServer
         var job = JobOf(player);
         var state = new JobState(job);
         states[player] = state;
-        Natives.UserActions.ReceiveGauge(resolver.Begin(view, SimWorldView.Of(player), state, job, Rng));
+        Natives.UserActions.ReceiveGauge(resolver.Begin(view, view.Of(player), state, job, Rng));
     }
 
     // Shown to everyone: the ActionEffect aimed and listing its targets, with `sequence` naming the
@@ -58,14 +59,18 @@ public sealed class ActionServer
         if (Resolve(caster, actionId, targetId, reachesEveryone) is not { } result) return null;
         ApplyResult(caster, result, reachesEveryone);
         var targets = result.Targets.Select(view.Character).OfType<SimCharacter>().ToList();
-        var effect = Effect(caster, result, targets, sequence);
+        var heals = Heals(result);
+        var effect = Effect(caster, result, targets, sequence, heals);
         var globalSequence = caster is SimPlayer
             ? Natives.UserActions.ReceiveOwnEffect(effect)
             : caster.Casting.NativeActionEffect(effect.ActionId, effect.AnimationLock, effect.SpellId, 0, ActionType.Action, 0,
                 animationTargetId: effect.AnimationTarget, targets: effect.Targets);
+        // A heal lands with its number, at the EffectResult.
         if (globalSequence != 0)
             for (var i = 0; i < targets.Count; i++)
-                pendingResults.Add(new PendingResult(clock + EffectResultDelay, targets[i], globalSequence, (byte)i));
+                pendingResults.Add(new PendingResult(clock + EffectResultDelay, targets[i], globalSequence, (byte)i, heals.GetValueOrDefault(targets[i])));
+        else
+            foreach (var (target, amount) in heals) world.Hp.Heal(target, amount);
         SendGauge(caster, result.Gauge);
         FollowUp(caster, result, shown: true);
         return result;
@@ -76,9 +81,21 @@ public sealed class ActionServer
     {
         if (Resolve(caster, actionId, targetId, reachesEveryone) is not { } result) return null;
         ApplyResult(caster, result, reachesEveryone);
+        foreach (var (target, amount) in Heals(result)) world.Hp.Heal(target, amount);
         SendGauge(caster, result.Gauge);
         FollowUp(caster, result, shown: false);
         return result;
+    }
+
+    // A remote seat's press: its own client resolved it and reports the statuses, so only the HP
+    // it restores is worked out here, on a gauge that isn't known. Its follow-up's heal comes with it.
+    public void HealFor(SimCharacter caster, uint actionId, ulong targetId)
+    {
+        if (!world.Hp.Active) return;
+        var state = new JobState(JobOf(caster));
+        var result = resolver.Resolve(view, new ActionRequest((ulong)caster.GameObjectId, actionId, targetId), state, Rng);
+        foreach (var (target, amount) in Heals(result)) world.Hp.Heal(target, amount);
+        if (result.FollowUp is { } followUp) HealFor(caster, followUp.ActionId, (ulong)caster.GameObjectId);
     }
 
     public void CastStarted(SimCharacter caster, uint actionId, ulong targetId)
@@ -91,18 +108,19 @@ public sealed class ActionServer
     public void CastInterrupted(SimCharacter caster) => resolver.Interrupted(StateOf(caster));
 
     public void AutoAttack(SimCharacter caster)
-        => SendGauge(caster, resolver.AutoAttack(view, SimWorldView.Of(caster), StateOf(caster), Rng));
+        => SendGauge(caster, resolver.AutoAttack(view, view.Of(caster), StateOf(caster), Rng));
 
     internal void Tick(float deltaSeconds)
     {
         clock += deltaSeconds;
         DeliverEffectResults();
         DeliverFollowUps();
+        TickRegens(deltaSeconds);
         foreach (var (caster, state) in states.ToList())
         {
             if (caster is SimPlayer && !Natives.UserActions.Enabled) continue;
             var moving = caster is SimPlayer && (Natives.PlayerInput.MovementInputActive || Natives.PlayerInput.IsJumping);
-            var result = resolver.Tick(view, SimWorldView.Of(caster), state, deltaSeconds, moving, Rng);
+            var result = resolver.Tick(view, view.Of(caster), state, deltaSeconds, moving, Rng);
             ApplyStatuses(caster, result.Statuses);
             SendGauge(caster, result.Gauge);
         }
@@ -114,6 +132,7 @@ public sealed class ActionServer
         pendingResults.Clear();
         pendingFollowUps.Clear();
         clock = 0f;
+        untilRegenTick = Healing.TickSeconds;
     }
 
     private ActionResult? Resolve(SimCharacter caster, uint actionId, ulong targetId, bool reachesEveryone = false)
@@ -177,16 +196,46 @@ public sealed class ActionServer
         }
     }
 
-    private static ActionEffectData Effect(SimCharacter caster, ActionResult result, IReadOnlyList<SimCharacter> targets, ushort sequence)
+    // What each heal restores, summed per target; nothing where HP isn't tracked.
+    private Dictionary<SimCharacter, float> Heals(ActionResult result)
+    {
+        var heals = new Dictionary<SimCharacter, float>();
+        foreach (var heal in result.Heals)
+            if (view.Character(heal.Target) is { } target && world.Hp.HealAmount(heal, target) is { } amount)
+                heals[target] = heals.GetValueOrDefault(target) + amount;
+        return heals;
+    }
+
+    // The server's own tick: every regen the party holds restores its potency. Only the bar shows it.
+    private void TickRegens(float deltaSeconds)
+    {
+        untilRegenTick -= deltaSeconds;
+        if (untilRegenTick > 0f) return;
+        untilRegenTick += Healing.TickSeconds;
+        if (!world.Hp.Active) return;
+        foreach (var heal in Healing.RegenTick(view))
+            if (view.Character(heal.Target) is { } target && world.Hp.HealAmount(heal, target) is { } amount)
+                world.Hp.Heal(target, amount);
+    }
+
+    private static ActionEffectData Effect(SimCharacter caster, ActionResult result, IReadOnlyList<SimCharacter> targets, ushort sequence,
+        IReadOnlyDictionary<SimCharacter, float> heals)
     {
         var aimedAt = targets.FirstOrDefault() ?? caster;
-        var entries = targets.Select((t, i) => new ActionEffectTarget(t.GameObjectId,
-            i == 0 && result.Combo != ComboRole.None ? [ActionEffectEntry.ActionMarker(result.ActionId, result.Combo == ComboRole.Continuation)] : null)).ToList();
+        var entries = targets.Select((t, i) => new ActionEffectTarget(t.GameObjectId, Entries(result, t, first: i == 0, heals))).ToList();
         if (entries.Count == 0) entries.Add(new ActionEffectTarget(caster.GameObjectId));
         var proxy = caster.Proxy;
         return new ActionEffectData(result.ActionId, ActionType.Action, result.AnimationLock, (ushort)result.ActionId, 0, 0,
             proxy?.Rotation ?? caster.Rotation, proxy?.Position ?? default,
             AnimationTarget: aimedAt.GameObjectId, Targets: entries, SourceSequence: sequence);
+    }
+
+    private static IReadOnlyList<ActionEffectEntry>? Entries(ActionResult result, SimCharacter target, bool first, IReadOnlyDictionary<SimCharacter, float> heals)
+    {
+        var entries = new List<ActionEffectEntry>();
+        if (heals.TryGetValue(target, out var amount)) entries.Add(ActionEffectEntry.Heal((uint)MathF.Round(amount)));
+        if (first && result.Combo != ComboRole.None) entries.Add(ActionEffectEntry.ActionMarker(result.ActionId, result.Combo == ComboRole.Continuation));
+        return entries.Count > 0 ? entries : null;
     }
 
     private void FollowUp(SimCharacter caster, ActionResult result, bool shown)
@@ -214,6 +263,7 @@ public sealed class ActionServer
             var pending = pendingResults[i];
             if (pending.At > clock) continue;
             pendingResults.RemoveAt(i);
+            world.Hp.Heal(pending.Target, pending.Heal);
             if (pending.Target.Proxy is not { Exists: true } proxy) continue;
             proxy.ReceiveEffectResult(pending.Sequence, pending.Index, world.Hp.ClientHealth(pending.Target) ?? proxy.Health);
         }
