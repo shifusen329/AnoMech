@@ -12,7 +12,8 @@ inn, drives their casts and movement, and renders the real VFX, cast bars, tethe
 ## Build / run
 
 - Build: `dotnet build` from the repo root. The Dalamud SDK resolves from
-  `%AppData%/XIVLauncher/addon/Hooks/dev/`.
+  `%AppData%/XIVLauncher/addon/Hooks/dev/`. A fresh clone needs `git submodule update --init` first
+  (`RuleSim`).
 - The plugin can't run standalone: it only runs inside the game, loaded by Dalamud.
 
 ## Tests
@@ -70,7 +71,14 @@ communicate that with user and try to verify first.
   `SeatParty`, `Tether`, …), never `new` from outside; helpers live in `Core/`, not here.
 - **`Core/Game/`, `Core/Map/`, `Core/EnemyActions/`, `Core/UserActions/`** — orchestration (`Game`,
   `EventScheduler`, `Movement`, party creation, AI), arena/map state, boss action definitions, and
-  client-side resolution of the player's own actions.
+  the hook that hands the player's own presses to `world.Server`.
+- **Actions and HP.** `world.Server` (`Core/Server/ActionServer.cs`) answers every press (the
+  player's, the bots', the mitigation plan's) the way the game server does, with the rules in
+  `RuleSim.Actions` (the `RuleSim` submodule). `world.Hp` (`Core/Game/PartyHp/`) keeps party HP in
+  fights with a damage table. Encounter-sim logic (damage, heals, HP, mitigation models) is built in
+  RuleSim, not here. **`RuleSim/docs/roadmap.md`** is the staged plan: what's done, what's still
+  open, and what comes next (healing, outgoing damage, server ticks, multiplayer). Read it before
+  working on actions, damage, heals or HP, and update it when a stage lands.
 - **`Core/Native/`** — everything that touches the game client. `Interfaces/` is the game boundary
   and the only part of Native that sim code (`Core/SimObjects`, `Core/Game`, `Core/Map`,
   `Scenarios`) may name. Sim code reaches the game through the static `Natives` locator (Plugin
