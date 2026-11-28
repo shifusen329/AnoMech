@@ -26,11 +26,13 @@ public class UmadHpTests
     {
         if (NotYetSound.Contains(scenarioType))
             Assert.Ignore("its damage table still runs healthy players out at Stomp-a-Mole and Cyclone; running out of HP doesn't kill by default until it passes");
-        var seeds = TestContext.Parameters.Get("HpSeeds", 1);
+        // `-- TestRunParameters.Parameter(name="HpSeed", value="123")` replays one seed.
+        var pinned = TestContext.Parameters.Get("HpSeed", 0);
+        var seeds = pinned != 0 ? 1 : TestContext.Parameters.Get("HpSeeds", 1);
         var ranOut = new List<string>();
         for (var i = 0; i < seeds; i++)
         {
-            var seed = Random.Shared.Next();
+            var seed = pinned != 0 ? pinned : Random.Shared.Next();
             var watching = false;
             var run = ScenarioRun.Execute(scenarioType, strat, seed, new ScenarioRunOptions
             {

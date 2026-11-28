@@ -25,7 +25,7 @@ public sealed class UmadP3LimitCutAi : IScenarioAi<UmadP3LimitCutState>
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f, cue: UmadP3LimitCutPlaybook.UmbraBait(state));
         ai.Move(8.3f, TanksIntoStack, arrivalTime: 12.0f, cue: UmadP3LimitCutPlaybook.TanksIntoStack);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f, cue: UmadP3LimitCutPlaybook.BaitBack(state));
-        world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
+        world.Events.Add(14.94f, ATankLimitBreaksIfBothTanksAreBots);
         world.Events.Add(15.3f, FaceForVacuumWave);
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f, cue: UmadP3LimitCutPlaybook.Cyclones);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f, cue: UmadP3LimitCutPlaybook.Charges(state));
@@ -151,11 +151,11 @@ public sealed class UmadP3LimitCutAi : IScenarioAi<UmadP3LimitCutState>
         return new Vector2(v.X * cos - v.Y * sin, v.X * sin + v.Y * cos);
     }
 
-    private void MainTankLimitBreakIfBothTanksAreBots()
+    private void ATankLimitBreaksIfBothTanksAreBots()
     {
         if (world.Party.Get(PartyRole.MainTank) is not { } mainTank || world.Party.Get(PartyRole.OffTank) is not { } offTank) return;
         if (!world.Party.IsBotDriven(mainTank) || !world.Party.IsBotDriven(offTank)) return;
-        world.Party.UseLimitBreak(PartyRole.MainTank);
+        if (!world.Party.UseLimitBreak(PartyRole.MainTank)) world.Party.UseLimitBreak(PartyRole.OffTank);
     }
 
     private const float MainTankStackRadius = 7.4f;
